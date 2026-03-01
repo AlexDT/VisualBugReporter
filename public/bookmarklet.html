@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🐛 Bug Reporter — Install Bookmarklet</title>
+    <!-- Version label is set dynamically by the script below to avoid drift -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0a0a0a;
+        color: #e0e0e0;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px;
+      }
+
+      .container {
+        max-width: 680px;
+        width: 100%;
+      }
+
+      .header {
+        margin-bottom: 40px;
+      }
+
+      .header-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .header-row h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #ff4444;
+        letter-spacing: -0.5px;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: #666;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .drag-section {
+        background: #151515;
+        border: 1px solid #2a2a2a;
+        border-radius: 12px;
+        padding: 32px 24px;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .drag-section p {
+        margin: 0 0 20px;
+        color: #888;
+        font-size: 13px;
+      }
+
+      #bookmarklet-link {
+        display: inline-block;
+        background: #ff4444;
+        color: #fff;
+        text-decoration: none;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        letter-spacing: 0.3px;
+        cursor: grab;
+        box-shadow: 0 4px 16px rgba(255, 68, 68, 0.35);
+        transition: background 0.2s, box-shadow 0.2s;
+        user-select: none;
+      }
+
+      #bookmarklet-link:hover {
+        background: #ff5555;
+        box-shadow: 0 6px 20px rgba(255, 68, 68, 0.5);
+      }
+
+      #bookmarklet-link:active {
+        cursor: grabbing;
+      }
+
+      .drag-hint {
+        margin: 16px 0 0 !important;
+        font-size: 11px !important;
+        color: #555 !important;
+      }
+
+      .steps {
+        background: #151515;
+        border: 1px solid #222;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+
+      .steps h2 {
+        margin: 0 0 16px;
+        font-size: 14px;
+        color: #ff4444;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .steps ol {
+        margin: 0;
+        padding: 0 0 0 20px;
+        color: #999;
+        font-size: 13px;
+        line-height: 2.2;
+      }
+
+      .steps li strong {
+        color: #e0e0e0;
+      }
+
+      .steps code {
+        background: #222;
+        color: #ccc;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-family: inherit;
+      }
+
+      .brave-note {
+        background: #1a1510;
+        border: 1px solid #332a10;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+      }
+
+      .brave-note h2 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        color: #bb9944;
+        font-weight: 600;
+      }
+
+      .brave-note p {
+        margin: 0 0 10px;
+        color: #aa8833;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .brave-note ol {
+        margin: 0;
+        padding: 0 0 0 20px;
+        color: #999;
+        font-size: 13px;
+        line-height: 2.2;
+      }
+
+      .brave-note code {
+        background: #2a2010;
+        color: #cc9933;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-family: inherit;
+      }
+
+      .console-note {
+        background: #151515;
+        border: 1px solid #222;
+        border-radius: 12px;
+        padding: 20px 24px;
+      }
+
+      .console-note h2 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: #888;
+        font-weight: 600;
+      }
+
+      .console-note p {
+        margin: 0;
+        color: #666;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .console-note code {
+        background: #222;
+        color: #aaa;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-family: inherit;
+      }
+
+      #error-msg {
+        display: none;
+        color: #ff4444;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="header-row">
+          <span style="font-size:28px">🐛</span>
+          <h1>Bug Reporter</h1>
+        </div>
+        <p class="subtitle">Point-and-click bug annotations with visual feedback. Works in Chrome, Firefox, Edge, Brave.</p>
+      </div>
+
+      <div class="drag-section">
+        <p>Drag this button to your bookmarks bar to install:</p>
+        <a id="bookmarklet-link" href="#">🐛 Bug Mode</a>
+        <p id="error-msg">⚠ Could not load bookmarklet. Open this page via a web server, not from the filesystem.</p>
+        <p class="drag-hint">Or right-click → "Bookmark this link" / "Add to bookmarks"</p>
+      </div>
+
+      <div class="steps">
+        <h2>① How to install</h2>
+        <ol>
+          <li>Make sure your <strong>bookmarks bar is visible</strong> — press <code>Ctrl+Shift+B</code> (or <code>⌘+Shift+B</code> on Mac)</li>
+          <li><strong>Drag</strong> the red "🐛 Bug Mode" button above <strong>onto your bookmarks bar</strong></li>
+          <li>Or <strong>right-click</strong> the button → "Bookmark this link"</li>
+        </ol>
+      </div>
+
+      <div class="steps">
+        <h2>② How to use</h2>
+        <ol>
+          <li>Navigate to any page you want to annotate</li>
+          <li>Click <strong>🐛 Bug Mode</strong> in your bookmarks bar to activate</li>
+          <li><strong>Click any element</strong> on the page — a prompt appears to describe the bug</li>
+          <li>When done, click <strong>"📋 Copy Report"</strong> in the panel and paste into Claude</li>
+          <li>Click the bookmark again to <strong>deactivate</strong> Bug Mode</li>
+        </ol>
+      </div>
+
+      <div class="brave-note">
+        <h2>🦁 Brave / Chromium — Manual Install</h2>
+        <p>Brave blocks dragging <code>javascript:</code> bookmarklets. Use this method instead:</p>
+        <ol>
+          <li>Open Bookmark Manager: <code>Ctrl+Shift+O</code> (or <code>⌘+Shift+O</code> on Mac)</li>
+          <li>Click the <strong>⋮ menu → Add new bookmark</strong></li>
+          <li>Name: <strong>🐛 Bug Mode</strong></li>
+          <li>URL: right-click the red button above → <strong>Copy link address</strong> → paste here</li>
+          <li>Save — it appears in your bookmarks bar</li>
+        </ol>
+      </div>
+
+      <div class="console-note">
+        <h2>Alternative: DevTools Console</h2>
+        <p>Open DevTools (<code>F12</code>) → Console → paste the bookmarklet code without the <code>javascript:</code> prefix → press Enter.</p>
+      </div>
+    </div>
+
+    <script>
+      fetch('./bookmarklet.js')
+        .then(function (res) {
+          if (!res.ok) throw new Error('fetch failed');
+          return res.text();
+        })
+        .then(function (code) {
+          if (!code || code.trim().length === 0) throw new Error('empty code');
+          var encoded = 'javascript:' + encodeURIComponent(code);
+          var link = document.getElementById('bookmarklet-link');
+          link.href = encoded;
+        })
+        .catch(function () {
+          document.getElementById('error-msg').style.display = 'block';
+        });
+    </script>
+  </body>
+</html>
